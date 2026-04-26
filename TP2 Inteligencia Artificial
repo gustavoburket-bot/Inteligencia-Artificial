@@ -1,0 +1,78 @@
+from collections import deque
+import math
+
+inicio = (0, 0)
+objetivo = (3, 2)
+
+movimientos = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+
+
+def es_valido(estado):
+    x, y = estado
+    return -5 <= x <= 5 and -5 <= y <= 5
+
+
+def busqueda_exhaustiva(inicio, objetivo):
+    cola = deque()
+    cola.append((inicio, [inicio]))
+    visitados = set()
+    explorados = 0
+
+    while cola:
+        estado, camino = cola.popleft()
+        explorados += 1
+
+        if estado == objetivo:
+            return camino, explorados
+
+        if estado not in visitados:
+            visitados.add(estado)
+
+            for dx, dy in movimientos:
+                nuevo_estado = (estado[0] + dx, estado[1] + dy)
+
+                if es_valido(nuevo_estado) and nuevo_estado not in visitados:
+                    cola.append((nuevo_estado, camino + [nuevo_estado]))
+
+    return None, explorados
+
+
+def distancia(estado, objetivo):
+    return math.sqrt((estado[0] - objetivo[0])**2 + (estado[1] - objetivo[1])**2)
+
+
+def busqueda_heuristica(inicio, objetivo):
+    abiertos = [(inicio, [inicio])]
+    visitados = set()
+    explorados = 0
+
+    while abiertos:
+        abiertos.sort(key=lambda x: distancia(x[0], objetivo))
+        estado, camino = abiertos.pop(0)
+        explorados += 1
+
+        if estado == objetivo:
+            return camino, explorados
+
+        if estado not in visitados:
+            visitados.add(estado)
+
+            for dx, dy in movimientos:
+                nuevo_estado = (estado[0] + dx, estado[1] + dy)
+
+                if es_valido(nuevo_estado) and nuevo_estado not in visitados:
+                    abiertos.append((nuevo_estado, camino + [nuevo_estado]))
+
+    return None, explorados
+
+
+camino_exhaustivo, explorados_exhaustiva = busqueda_exhaustiva(inicio, objetivo)
+camino_heuristico, explorados_heuristica = busqueda_heuristica(inicio, objetivo)
+
+print("Búsqueda exhaustiva:")
+print("Camino:", camino_exhaustivo)
+print("Estados explorados:", explorados_exhaustiva)
+
+print("\nBúsqueda heurística:")
+print("Camino:", camino_heuristico)
+print("Estados explorados:", explorados_heuristica)
